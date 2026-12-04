@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EgoWearGen generates egocentric videos for six wearable cameras from a single third-person video.">
+  <title>EgoWearGen</title>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+  <nav class="topnav" id="topnav" aria-label="Sections">
+    <div class="wrap">
+      <a class="brand" href="#top">EgoWearGen</a>
+      <div class="navlinks">
+        <a href="#abstract">Abstract</a>
+        <a href="#video-section">Video</a>
+        <a href="#method">Method</a>
+        <a href="#in-the-wild">In-the-Wild</a>
+        <a href="#results">Results</a>
+        <a href="#quantitative">Quantitative</a>
+        <a href="#bibtex-section">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <h1 id="title"></h1>
+      <h2 id="subtitle"></h2>
+      <div class="venue" id="venue"></div>
+      <div class="authors" id="authors"></div>
+      <div class="affiliations" id="affiliations"></div>
+      <div class="notes" id="notes"></div>
+      <div class="buttons" id="buttons"></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <p class="tldr">From one third-person video, EgoWearGen generates the views of six wearable cameras:
+        the Aria head camera (Ego), a loosely mounted head camera (Head), a selfie camera, and cameras on the chest and both wrists.</p>
+      <div id="teaser"></div>
+    </div>
+  </section>
+
+  <section class="abstract" id="abstract">
+    <div class="wrap">
+      <h3>Abstract</h3>
+      <p>Egocentric video is valuable for training embodied agents, but collecting it at scale is expensive, and each
+        recording is tied to a fixed camera placement. We present EgoWearGen, a framework that converts third-person
+        videos into egocentric videos conditioned on explicit target camera poses, and we demonstrate it on six wearable
+        camera placements across the head, face, chest, and wrists. We first render a geometric prior from the target
+        camera. This prior provides camera motion and coarse scene layout, but under large viewpoint changes it is sparse
+        and incomplete, weakening both scene content and camera control. To address both issues, we encode the target
+        camera explicitly and introduce Cross-View Predictive Embedding (CVPE), which combines the exocentric video with
+        the geometric prior to predict a dense semantic representation of the target view. By predicting features, not
+        pixels, the model focuses on high-level content and layout and leaves ambiguous appearance to the generator. We
+        inject this representation into a video diffusion model in a noise-dependent manner, guiding generation from
+        global viewpoint and layout to local appearance and details. For in-the-wild videos without camera annotations,
+        we further estimate the ego-camera trajectory of the tracked person from the exocentric video, extending the
+        framework beyond calibrated datasets. Experiments show that our method outperforms state-of-the-art baselines in
+        video quality and camera accuracy. EgoWearGen opens a path to generating egocentric data for diverse wearable
+        cameras from widely available third-person videos.</p>
+    </div>
+  </section>
+
+  <section id="video-section">
+    <div class="wrap">
+      <h3>Video</h3>
+      <div class="video-frame" id="video-frame"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h3>Why EgoWearGen?</h3>
+      <!-- BEGIN:motivation -->
+<div class="grid2"><div class="card"><h4>Motivation</h4><ul class="points"><li><b>Egocentric video</b> drives embodied AI, but capture is costly and each recording is <b>tied to one camera placement</b></li><li><b>Third-person video is abundant</b>, and exo-to-ego generation can turn it into egocentric video data</li><li>Prior methods need inputs rare in the wild: <b>multi-view exo, the first ego frame, or annotated ego poses</b></li></ul></div><div class="card"><h4>Challenge → our approach</h4><ul class="points"><li><b>Challenge</b>: close-up views from rare angles → <b>sparse render</b>, weak camera signal, <b>misplaced or hallucinated objects</b></li><li><b>CVPE</b>: appearance is unpredictable, but <b>semantics and layout can be inferred</b>, so we predict target-view features</li><li><b>Plücker rays</b>: camera control independent of render coverage</li><li><b>Ego-camera estimator</b>: no ground-truth poses needed</li></ul></div></div>
+<!-- END:motivation -->
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <h3>Method</h3>
+      <figure><video class="auto" muted loop playsinline preload="auto" poster="static/videos/method_overview.jpg"
+        data-src="static/videos/method_overview.mp4"></video>
+</figure>
+      <ol class="method-steps">
+        <li><b>Geometric prior.</b> The exocentric video is lifted to a point cloud and rendered from the target camera.
+          Under large viewpoint changes this render is sparse, and much of the target view stays empty.</li>
+        <li><b>Cross-View Predictive Embedding.</b> CVPE predicts dense DINOv3 features of the target view from the
+          exocentric video and the render. Each query is one patch of the target view, defined by its Pl&uuml;cker ray, so the
+          model learns what the target view contains and where, even where the render is empty. In the ablations, the
+          render mainly sets the camera rotation, while CVPE provides the content and the translation: removing CVPE at
+          test time is worse than a model trained without it, so the full model relies on CVPE for the layout.</li>
+      </ol>
+      <figure class="narrow"><img src="static/images/cvpe_qual.png" alt="CVPE predictions" loading="lazy">
+        <figcaption>CVPE predictions in unseen rooms, as PCA of DINOv3 features fit on the ground truth. Exo only is the
+          same model without the render as input. CVPE recovers the layout of the target view, also where the render is
+          empty.</figcaption></figure>
+      <ol class="method-steps" start="3">
+        <li><b>Camera-conditioned video diffusion.</b> The predicted features and the Pl&uuml;cker rays of the target camera are
+          added to the tokens of a video diffusion model through a gate that depends on the noise level. A high-noise
+          expert forms the viewpoint and the layout, and a low-noise expert refines the details.</li>
+        <li><b>Ego-camera estimation.</b> For videos without camera poses, a learned estimator recovers the metric head-camera
+          trajectory from three cues about the wearer: the PromptHMR body, a crop of the head, and a feature of the whole
+          frame. The other cameras are attached to the estimated body with fixed mount offsets.</li>
+      </ol>
+      <figure class="narrow"><video class="auto" muted loop playsinline preload="auto" poster="static/videos/method_estimator.jpg"
+        data-src="static/videos/method_estimator.mp4"></video>
+        <figcaption>Ego-camera estimator on an Ego-Exo4D test clip: the estimated head camera and its trajectory.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="in-the-wild">
+    <div class="wrap">
+      <h3>In-the-Wild Results</h3>
+      <div id="itw"></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <h3>Qualitative Results</h3>
+      <p class="hint">Pick a result type below; the buttons under each video switch between examples.</p>
+      <div class="tabs" id="result-tabs"></div>
+      <div id="result-panels"></div>
+    </div>
+  </section>
+
+  <section id="quantitative">
+    <div class="wrap">
+      <h3>Quantitative Results</h3>
+      <!-- BEGIN:quantitative -->
+<div class="grid2"><div class="card wide"><h4>Ego-Exo4D comparison</h4><div class="table-wrap"><table><thead><tr><th class=""></th><th class="">Method</th><th class="num">PSNR↑</th><th class="num">LPIPS↓</th><th class="num">CLIP-I↑</th><th class="num">MatchCov↑</th><th class="num">FVD↓</th><th class="num">RotErr↓</th><th class="num">TransErr↓</th></tr></thead><tbody><tr class=""><td class="">Seen</td><td class="">EgoX</td><td class="num">14.938</td><td class="num">0.4711</td><td class="num">0.8971</td><td class="num">0.3953</td><td class="num">241.5</td><td class="num">6.531</td><td class="num">0.2131</td></tr><tr class=""><td class=""></td><td class="">Grounded-Exo2Ego</td><td class="num">18.727</td><td class="num">0.3440</td><td class="num">0.8963</td><td class="num">0.2429</td><td class="num">141.7</td><td class="num">6.184</td><td class="num">0.1891</td></tr><tr class="ours"><td class=""></td><td class=""><b>Ours</b></td><td class="num"><b>19.654</b></td><td class="num"><b>0.2488</b></td><td class="num"><b>0.9369</b></td><td class="num"><b>0.7519</b></td><td class="num"><b>112.2</b></td><td class="num"><b>3.560</b></td><td class="num"><b>0.1368</b></td></tr><tr class=""><td class="">Unseen</td><td class="">EgoX</td><td class="num">13.267</td><td class="num">0.5347</td><td class="num">0.8812</td><td class="num">0.1500</td><td class="num">733.3</td><td class="num">3.889</td><td class="num">0.1919</td></tr><tr class=""><td class=""></td><td class="">Grounded-Exo2Ego</td><td class="num"><b>16.114</b></td><td class="num">0.4575</td><td class="num">0.8781</td><td class="num">0.0200</td><td class="num">535.9</td><td class="num">2.991</td><td class="num">0.1945</td></tr><tr class="ours"><td class=""></td><td class=""><b>Ours</b></td><td class="num"><u>15.795</u></td><td class="num"><b>0.4123</b></td><td class="num"><b>0.9101</b></td><td class="num"><b>0.3100</b></td><td class="num"><b>503.9</b></td><td class="num"><b>1.790</b></td><td class="num"><b>0.1516</b></td></tr></tbody></table></div><ul class="insights"><li><b>Plücker rays</b> fix the viewpoint, and <b>CVPE</b> fills in what the render misses</li><li>EgoX renders a <b>wrong viewpoint</b>, Grounded-Exo2Ego <b>loses objects</b></li><li>Best on 15 of 16 metrics (Seen) and 14 of 16 (Unseen), with 40% lower rotation error than the best baseline</li><li>Unseen object coverage: <b>2× EgoX and over 10× Grounded-Exo2Ego</b></li><li>PSNR hides blur: Grounded-Exo2Ego is 0.3 dB higher on Unseen, with blurry faces and hands</li></ul><p class="note">387 Seen and 100 Unseen clips. Full table with all 16 metrics in the paper.</p></div><div class="card wide"><h4>Unseen cameras: Aria SLAM</h4><div class="table-wrap"><table><thead><tr><th class="">Camera</th><th class="">Method</th><th class="num">PSNR↑</th><th class="num">LPIPS↓</th><th class="num">MatchCov↑</th><th class="num">RotErr↓</th></tr></thead><tbody><tr class=""><td class="">RGB</td><td class="">EgoX</td><td class="num">13.084</td><td class="num">0.5399</td><td class="num">0.1225</td><td class="num">5.130</td></tr><tr class="ours"><td class=""></td><td class=""><b>Ours</b></td><td class="num"><b>16.783</b></td><td class="num"><b>0.3825</b></td><td class="num"><b>0.4675</b></td><td class="num"><b>2.092</b></td></tr><tr class=""><td class="">SLAM-L</td><td class="">EgoX</td><td class="num">11.228</td><td class="num">0.5681</td><td class="num">0.0925</td><td class="num">6.213</td></tr><tr class="ours"><td class=""></td><td class=""><b>Ours</b></td><td class="num"><b>13.017</b></td><td class="num"><b>0.4650</b></td><td class="num"><b>0.1625</b></td><td class="num"><b>3.928</b></td></tr><tr class=""><td class="">SLAM-R</td><td class="">EgoX</td><td class="num">10.580</td><td class="num">0.5840</td><td class="num">0.0600</td><td class="num">5.979</td></tr><tr class="ours"><td class=""></td><td class=""><b>Ours</b></td><td class="num"><b>12.068</b></td><td class="num"><b>0.4997</b></td><td class="num"><b>0.1350</b></td><td class="num"><b>3.131</b></td></tr></tbody></table></div><ul class="insights"><li>Neither method is trained on SLAM, yet ours is better on all image and object metrics, FVD and rotation</li><li>On the unseen SLAM cameras, our LPIPS and coverage <b>beat EgoX on its own RGB camera</b></li></ul><p class="note">400 official-test clips, scored in grayscale.</p></div></div>
+<!-- END:quantitative -->
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <!-- BEGIN:takeaway -->
+<div class="takeaway"><h4>Takeaway</h4><p>Sparse geometry cannot tell what the target view contains, but its <b>semantics and layout can be predicted</b>. <b>Feature-space prediction with explicit camera encoding</b> supplies this guidance, and learned trajectories extend it to <b>in-the-wild videos</b>.</p></div>
+<!-- END:takeaway -->
+    </div>
+  </section>
+
+  <section id="bibtex-section">
+    <div class="wrap">
+      <h3>BibTeX</h3>
+      <pre class="bibtex" id="bibtex"></pre>
+    </div>
+  </section>
+
+  <script src="static/js/config.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>

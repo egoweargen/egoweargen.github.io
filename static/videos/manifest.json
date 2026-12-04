@@ -1,0 +1,173 @@
+{
+ "teaser": [
+  {
+   "file": "static/videos/teaser_0.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/teaser_1.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/teaser_2.mp4",
+   "w": 2318,
+   "h": 1084
+  }
+ ],
+ "egoexo": [
+  {
+   "file": "static/videos/egoexo_0.mp4",
+   "w": 2732,
+   "h": 1116
+  },
+  {
+   "file": "static/videos/egoexo_1.mp4",
+   "w": 2732,
+   "h": 1116
+  },
+  {
+   "file": "static/videos/egoexo_2.mp4",
+   "w": 2732,
+   "h": 1116
+  },
+  {
+   "file": "static/videos/egoexo_3.mp4",
+   "w": 2732,
+   "h": 1116
+  },
+  {
+   "file": "static/videos/egoexo_4.mp4",
+   "w": 2732,
+   "h": 1116
+  }
+ ],
+ "slam": [
+  {
+   "file": "static/videos/slam_0.mp4",
+   "w": 2426,
+   "h": 1496
+  },
+  {
+   "file": "static/videos/slam_1.mp4",
+   "w": 2426,
+   "h": 1496
+  },
+  {
+   "file": "static/videos/slam_2.mp4",
+   "w": 2426,
+   "h": 1496
+  },
+  {
+   "file": "static/videos/slam_3.mp4",
+   "w": 2426,
+   "h": 1496
+  }
+ ],
+ "synth": [
+  {
+   "file": "static/videos/synth_0.mp4",
+   "w": 2444,
+   "h": 1046
+  },
+  {
+   "file": "static/videos/synth_1.mp4",
+   "w": 2448,
+   "h": 1046
+  },
+  {
+   "file": "static/videos/synth_2.mp4",
+   "w": 2462,
+   "h": 1046
+  }
+ ],
+ "traj": [
+  {
+   "file": "static/videos/traj_0.mp4",
+   "w": 2566,
+   "h": 1112
+  },
+  {
+   "file": "static/videos/traj_1.mp4",
+   "w": 2566,
+   "h": 1112
+  },
+  {
+   "file": "static/videos/traj_2.mp4",
+   "w": 2588,
+   "h": 1112
+  },
+  {
+   "file": "static/videos/traj_3.mp4",
+   "w": 2566,
+   "h": 1112
+  }
+ ],
+ "real6": [
+  {
+   "file": "static/videos/real6_0.mp4",
+   "w": 2960,
+   "h": 1514
+  },
+  {
+   "file": "static/videos/real6_1.mp4",
+   "w": 2960,
+   "h": 1514
+  },
+  {
+   "file": "static/videos/real6_2.mp4",
+   "w": 2960,
+   "h": 1514
+  }
+ ],
+ "camctrl": [
+  {
+   "file": "static/videos/camctrl_0.mp4",
+   "w": 2380,
+   "h": 1104
+  },
+  {
+   "file": "static/videos/camctrl_1.mp4",
+   "w": 2380,
+   "h": 1104
+  },
+  {
+   "file": "static/videos/camctrl_2.mp4",
+   "w": 2380,
+   "h": 1104
+  },
+  {
+   "file": "static/videos/camctrl_3.mp4",
+   "w": 2380,
+   "h": 1104
+  }
+ ],
+ "itw": [
+  {
+   "file": "static/videos/itw_0.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/itw_1.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/itw_2.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/itw_3.mp4",
+   "w": 2318,
+   "h": 1084
+  },
+  {
+   "file": "static/videos/itw_4.mp4",
+   "w": 2318,
+   "h": 1084
+  }
+ ]
+}
